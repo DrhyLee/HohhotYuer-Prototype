@@ -1025,14 +1025,14 @@ viewers.batch=function(){
   if(isCity()&&STATE.batch){
     var ab=groupBatches(STATE.batch);ab.forEach(refreshBatchStatus);
     var aArchived=ab.every(function(x){return x.status==='已归档'}),aReady=ab.every(function(x){return x.status==='已回传'});
-    body+='<div class="card" style="border-color:#f2b8b0;background:#fff5f4"><h3 style="color:var(--err)">⚠ 批次归档（危险操作）</h3><div class="hint">仅当九个旗县区全部「已回传」后，市级才可将整个批次归档。归档后导入、异常、预发放、财务、回传全部数据<b>永久锁定只读</b>，不可恢复编辑，请务必确认无误后操作。</div><div class="toolbar"><button class="btn danger" id="btnBatchArchive" style="padding:10px 26px;font-size:14px;font-weight:700" '+(aArchived?'disabled':'')+'>'+(aArchived?'本批次已归档':'批次发放完成并归档')+'</button><span style="font-size:12.5px;color:var(--err)">'+(aArchived?'本批次已归档并锁定':(aReady?'九县均已回传，可以归档':'未满足归档条件：尚有旗县区未完成回传，按钮置灰保护'))+'</span></div></div>';
+    body+='<div class="card" style="border-color:#f2b8b0;background:#fff5f4"><div class="hint">九个旗县区全部「已回传」后可归档；归档后批次数据只读，不可再修改。</div><div class="toolbar"><button class="btn danger" id="btnBatchArchive" style="padding:10px 26px;font-size:14px" '+(aArchived?'disabled':'')+'>'+(aArchived?'本批次已归档':'批次发放完成并归档')+'</button><span style="font-size:12.5px;color:var(--txt2)">'+(aArchived?'本批次已归档':(aReady?'九县均已回传，可归档':'归档条件：九县全部「已回传」'))+'</span></div></div>';
   }
   document.getElementById('view').innerHTML=pageCard('批次工作台','按年度、季度、批次、旗县区查询；申领次数保留在人员明细中，不再作为批次维度',body);
   var nb=$('#btnNewBatch');if(nb)nb.onclick=openBatchModal;
   var ar=$('#btnBatchArchive');if(ar)ar.onclick=function(){
     var bsg=groupBatches(STATE.batch),unfinished=bsg.filter(function(x){return x.status!=='已回传'}).map(function(x){return x.district+'（'+x.status+'）'});
     if(unfinished.length){toast('暂不能归档：'+unfinished.join('、'),'err');return}
-    openModal('<div class="mh"><b>二次确认：批次发放完成并归档</b><span class="close" data-close>×</span></div><div class="mb"><div class="err-box">归档后九个旗县区的导入、异常、预发放、财务和回传数据全部锁定，不可再修改，且不可恢复。请再次确认。</div></div><div class="mf"><button class="btn" data-close>取消</button><button class="btn danger" id="btnArchiveConfirm">确认归档并永久锁定</button></div>');
+    openModal('<div class="mh"><b>二次确认：批次发放完成并归档</b><span class="close" data-close>×</span></div><div class="mb"><div class="warn-box">归档后九个旗县区的导入、异常、预发放、财务和回传数据全部只读，不可再修改。</div></div><div class="mf"><button class="btn" data-close>取消</button><button class="btn danger" id="btnArchiveConfirm">确认归档</button></div>');
     document.getElementById('btnArchiveConfirm').onclick=function(){var at=new Date().toLocaleString('zh-CN',{hour12:false});bsg.forEach(function(x){x.status='已归档';x.archivedAt=at;x.archivedBy=CURRENT_USER;addBatchAudit(x,'市级确认批次发放完成，九县统一归档')});saveActiveWorkspace();log('批次归档：'+STATE.batch.id);closeModal();toast('本批次已归档，业务数据已锁定','ok');viewers.batch()};
   };
   $('#btnBatchSearch').onclick=function(){window.batchYearFilter=$('#batchYear').value;window.batchQuarterFilter=$('#batchQuarter').value;window.batchRoundFilter=$('#batchRound').value;window.batchDistrictFilter=$('#batchDistrict').value;viewers.batch()};
