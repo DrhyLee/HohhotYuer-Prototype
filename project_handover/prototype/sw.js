@@ -1,4 +1,4 @@
-const CACHE = 'subsidy-prototype-v19';
+const CACHE = 'subsidy-prototype-v20';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

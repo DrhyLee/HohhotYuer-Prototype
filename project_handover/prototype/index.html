@@ -479,10 +479,9 @@ function genDate(seed,y0,y1){
   return y+'-'+pad2(m)+'-'+pad2(d);
 }
 function demoId(seq,birth,gender,district){
-  var b=birth.replace(/-/g,''); /* 8位 yyyymmdd */
+  /* 2026-12脱敏：身份证号存掩码格式（区划码+8位星号+3位序号+尾码），不含出生日期，唯一样例 */
   var tail=(seq%1000).toString().padStart(3,'0');
-  var check='73X5'; /* 示例校验位占位（18位长度示例） */
-  return (DIST_CODE[district]||'150102')+b+tail+check.charAt(seq%4);
+  return (DIST_CODE[district]||'150102')+'********'+tail+String(seq%4);
 }
 function mkRoster(name,seq,birth,order,district,opt){
   opt=opt||{};
@@ -499,8 +498,8 @@ function mkRoster(name,seq,birth,order,district,opt){
     payWay:opt.payWay||'社保卡',
     payee:opt.payee||name,
     payeeId:opt.payeeId||demoId(seq+100,birth,1,district),
-    mobile:'138'+String(10000000+seq*137),
-    bankNo:opt.bankNo||('6214'+String(1000000000000000+seq*7919).slice(0,15)),
+    mobile:'138****'+String(1000+(seq*137)%9000), /* 2026-12脱敏 */
+    bankNo:opt.bankNo||('6214********'+String(1000+(seq*7919)%9000)), /* 2026-12脱敏 */
     bank:'中国农业银行',
     openBank:'呼和浩特分行',
     order:order,
@@ -2660,7 +2659,7 @@ function simulatePay(){
     var fail=(i%11===5)||(i%23===17),amt=Number(r.amt==null?r.amount:r.amt)||0;
     return {id:r.b2||r.id,name:r.account||r.name||r.child,amt:amt,count:r.b3||r.count||1,table:r.table||'',status:fail?'失败':'成功',reason:fail?['账户户名不符','银行卡已销户','超日限额'][i%3]:'',second:false,
       batchNo:(pt&&(pt.batchCode||pt.batchNo))?((pt.batchCode||pt.batchNo)+String(1000+(i%900))):'150102202609140'+String(1000+(i%900)),
-      applyNo:'15260606105613'+String(100000000+i*7),guardian:'监护人',payTime:fail?'':((pt&&pt.date)?pt.date:payTime),
+      applyNo:'AP20260613'+String(100000000+i*7),guardian:'监护人',payTime:fail?'':((pt&&pt.date)?pt.date:payTime),
       district:'呼和浩特市'+(r.b1||r.district||'新城区'),needCard:fail?'是':''};
   });
   STATE.prepay.filter(function(r){return Number(r.amount)===0}).forEach(function(r){results.push({id:r.id,name:r.name,amt:0,count:r.count||1,table:r.table||'',status:'成功',reason:'实发0（不发放）',second:false,batchNo:(pt&&(pt.batchCode||pt.batchNo))?((pt.batchCode||pt.batchNo)+'0000'):'1501022026091400000',applyNo:r.applyNo||r.id,guardian:'监护人',payTime:'',district:'呼和浩特市'+r.district,needCard:''})});
@@ -2951,7 +2950,7 @@ function hsPolicyTotalAt(y,name,di){
   return {a:a,p:p};
 }
 /* 个人发放履历（发放成功人群可查既往年度+批次） */
-var PERSON_DEMO=[{name:'王依诺',id:'150102201903120073'},{name:'李思远',id:'150105202011080031'},{name:'张沐阳',id:'150121202203150048'}];
+var PERSON_DEMO=[{name:'王依诺',id:'150102********0073'},{name:'李思远',id:'150105********0031'},{name:'张沐阳',id:'150121********0048'}]; /* 2026-12脱敏 */
 function personHistory(q){
   q=String(q||'').trim();
   var hit=STATE.prepay.filter(function(r){return keyOf(r.id)===keyOf(q)})[0]||STATE.prepay.filter(function(r){return q&&String(r.name).indexOf(q)>=0})[0];
